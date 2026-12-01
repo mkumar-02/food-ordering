@@ -1,3 +1,4 @@
+
 services:
   food-ordering-api:
     build: .
@@ -8,4 +9,13 @@ services:
       - ./app/.env
     volumes:
       - ./food_ordering.db:/app/food_ordering.db
+    restart: unless-stopped
+
+  food-ordering-frontend:
+    build: ./frontend
+    container_name: food-ordering-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - food-ordering-api
     restart: unless-stopped

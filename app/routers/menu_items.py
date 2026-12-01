@@ -56,3 +56,22 @@ def update_menu_item(
         current_user.id,
         item_data
     )
+
+
+@router.delete(
+    "/menu-items/{item_id}",
+    status_code=status.HTTP_204_NO_CONTENT
+)
+def delete_menu_item(
+    item_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(
+        require_role("restaurant_owner")
+    )
+):
+    menu_service.delete_menu_item(
+        db,
+        item_id,
+        current_user.id
+    )
+    return None

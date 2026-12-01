@@ -68,3 +68,27 @@ def update_menu_item(
     db.refresh(menu_item)
 
     return menu_item
+
+
+def delete_menu_item(
+        db: Session,
+        item_id: int,
+        owner_id: int
+):
+    menu_item = get_menu_item_by_id(db, item_id)
+
+    if menu_item is None:
+        raise ResourceNotFound(
+            "Menu item not found",
+            "MENU_ITEM_NOT_FOUND"
+        )
+
+    # Verify owner has access to this restaurant
+    get_owned_restaurant(
+        db,
+        menu_item.restaurant_id,
+        owner_id
+    )
+
+    db.delete(menu_item)
+    db.commit()

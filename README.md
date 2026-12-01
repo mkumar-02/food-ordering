@@ -34,7 +34,6 @@ Implement all of the following. Mark each as done in your own notes when it work
 - [ ] Three roles: `customer`, `restaurant_owner`, `admin`
 - [ ] Customer can view their own profile
 - [ ] Admin can list users
-
 **Restaurants and menu**
 
 - [ ] List restaurants (name, cuisine, address, open/closed)
