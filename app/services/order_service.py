@@ -88,6 +88,14 @@ def create_order(
         items=order_items
     )
 
+    # Minimum order amount validation
+    MINIMUM_ORDER_AMOUNT = Decimal("100.00")
+    if total_amount < MINIMUM_ORDER_AMOUNT:
+        raise BusinessRuleViolation(
+            f"Minimum order amount is ₹{MINIMUM_ORDER_AMOUNT}",
+            "MINIMUM_ORDER_NOT_MET"
+        )
+
     db.add(new_order)
     db.commit()
     db.refresh(new_order)
@@ -95,8 +103,14 @@ def create_order(
     return new_order
 
 def get_order_by_id(db: Session, order_id: int):
+    from sqlalchemy.orm import selectinload
     return (
         db.query(Order)
+        .options(
+            selectinload(Order.customer),
+            selectinload(Order.restaurant),
+            selectinload(Order.items).selectinload(OrderItem.menu_item)
+        )
         .filter(Order.id == order_id)
         .first()
     )
@@ -109,7 +123,13 @@ def get_orders(
     skip: int = 0,
     limit: int = 10
 ):
-    query = db.query(Order)
+    from sqlalchemy.orm import selectinload
+    
+    query = db.query(Order).options(
+        selectinload(Order.customer),
+        selectinload(Order.restaurant),
+        selectinload(Order.items).selectinload(OrderItem.menu_item)
+    )
 
     if customer_id is not None:
         query = query.filter(Order.customer_id == customer_id)
